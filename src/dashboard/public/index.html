@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Local SEO Dashboard</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid #1e293b}
+.header h1{font-size:24px;color:#f8fafc}
+.section{background:#1e293b;border-radius:12px;padding:24px;margin-bottom:20px}
+.section h2{font-size:18px;margin-bottom:16px;color:#f1f5f9}
+.form-row{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.form-group{flex:1;min-width:200px}
+.form-group label{display:block;font-size:13px;color:#94a3b8;margin-bottom:6px}
+.form-group input{width:100%;padding:10px 14px;background:#0f172a;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:14px}
+.btn{padding:10px 20px;border:none;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer}
+.btn-primary{background:#3b82f6;color:white}
+.btn-secondary{background:#334155;color:#e2e8f0}
+.score-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-weight:bold;font-size:18px}
+.score-green{background:#064e3b;color:#34d399}
+.empty{text-align:center;padding:60px;color:#64748b}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+const API=window.location.origin.replace(':8102',':8101');
+function App(){
+  const[form,setForm]=useState({name:'',address:'',phone:'',website:''});
+  const[score,setScore]=useState(null);
+  const submit=async()=>{
+    if(!form.name.trim())return;
+    const r=await fetch(`${API}/audits`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+    const d=await r.json();setScore(d.score);setForm({name:'',address:'',phone:'',website:''});
+  };
+  return(
+    <div className="container">
+      <div className="header"><h1>🏪 Local SEO</h1></div>
+      <div className="section">
+        <h2>New Audit</h2>
+        <div className="form-row">
+          <div className="form-group"><label>Business Name</label><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div>
+          <div className="form-group"><label>Address</label><input value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></div>
+          <div className="form-group"><label>Phone</label><input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></div>
+          <div className="form-group"><label>Website</label><input value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></div>
+        </div>
+        <button className="btn btn-primary" onClick={submit}>Run Audit</button>
+      </div>
+      {score!=null&&(
+        <div className="section">
+          <h2>Audit Result</h2>
+          <div className="score-badge score-green">{score}/100</div>
+          <p style={{marginTop:'12px'}}>Profile completeness score based on provided information.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
