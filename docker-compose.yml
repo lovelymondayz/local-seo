@@ -2,7 +2,9 @@ version: "3.8"
 
 services:
   local-seo-api:
-    build: .
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: local-seo-api
     ports:
       - "8107:8000"
